@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curso</title>
+<style>
+  body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#0f1115;color:#eee;text-align:center;padding:24px}
+  button{padding:12px 24px;border:0;border-radius:8px;font-size:16px;background:#22c55e;color:#04210f;cursor:pointer;margin-top:16px}
+</style></head><body>
+<div><h2 id="t">Conectando ao curso…</h2><p id="s"></p><button id="b" hidden onclick="go()">Tentar de novo</button></div>
+<script>
+// Para domínio próprio, preencha manualmente, ex.: 'dono/repo'
+const REPO = '';
+const [owner, repo] = REPO ? REPO.split('/') : [location.hostname.split('.')[0], location.pathname.split('/')[1] || location.hostname];
+const LINK = `https://raw.githubusercontent.com/${owner}/${repo}/main/link.json`;
+const $ = id => document.getElementById(id);
+let timer;
+async function go() {
+  clearTimeout(timer); $('b').hidden = true; $('t').textContent = 'Conectando ao curso…'; $('s').textContent = '';
+  try {
+    const { url } = await (await fetch(LINK + '?t=' + Date.now(), { cache: 'no-store' })).json();
+    const r = await fetch(url + '/ping', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    if (r.ok) return location.replace(url);
+  } catch (e) {}
+  $('t').textContent = 'O curso está fora do ar no momento';
+  $('s').textContent = 'Tentando de novo automaticamente em alguns segundos…';
+  $('b').hidden = false; timer = setTimeout(go, 15000);
+}
+go();
+</script></body></html>
